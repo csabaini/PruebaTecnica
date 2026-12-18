@@ -117,4 +117,4 @@ El formato de errores (RFC 7807), los parámetros de búsqueda y las transicione
 
 ## Autoría y uso de IA
 
-Desarrollado por Carlos con asistencia de IA (Claude, de Anthropic). Definí los requisitos, revisé y tomé las decisiones de arquitectura y validé el funcionamiento y los tests.
+Desarrollé todo este trabajo solicitando la ayuda de Claude (IA de Anthropic). Yo di las directrices y definí la arquitectura: requisitos, capas, tecnologías y criterios de calidad. Claude implementó el código y la documentación siguiendo esas indicaciones, y yo revisé cada parte, tomé las decisiones y validé el funcionamiento y los tests.
