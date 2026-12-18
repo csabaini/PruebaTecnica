@@ -1,0 +1,28 @@
+flowchart TB
+    subgraph navegador["Navegador · http://localhost:4200"]
+        direction TB
+        paginas["Páginas<br/>Listado · Nuevo · Detalle"]
+        stores["Stores con signals<br/>ListaTicketsStore · DetalleTicketStore"]
+        servicio["TicketsService<br/>(HttpClient)"]
+        interceptores["Interceptores<br/>X-User · carga · errores"]
+        paginas --> stores --> servicio --> interceptores
+    end
+
+    subgraph servidor["API · http://localhost:5080"]
+        direction TB
+        middleware["Pipeline ASP.NET Core<br/>Serilog · manejo de errores · CORS<br/>autenticación X-User · autorización"]
+        controladores["Controllers<br/>TicketsController · ComentariosController"]
+        servicios["Servicios de aplicación<br/>TicketServicio · ComentarioServicio · RegistroUsuarios"]
+        dominio["Dominio<br/>Ticket · Comentario · Usuario · reglas de estado"]
+        repos["Repositorios EF Core<br/>MesaAyudaDbContext"]
+        middleware --> controladores --> servicios --> dominio
+        servicios --> repos
+    end
+
+    bd[("helpdesk.db<br/>Users · Tickets · Comments")]
+    logs[["Logs JSON<br/>logs/helpdesk-AAAAMMDD.json"]]
+
+    interceptores ==>|"GET / POST / PATCH<br/>JSON + X-User"| middleware
+    middleware -.->|"ProblemDetails RFC 7807"| interceptores
+    repos --> bd
+    middleware --> logs

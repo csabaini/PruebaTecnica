@@ -1,0 +1,24 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Segoe UI, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#e8f1fb",
+    "primaryBorderColor": "#1f5fa8",
+    "primaryTextColor": "#13263d",
+    "lineColor": "#4a5b6e",
+    "secondaryColor": "#f4f6f9",
+    "tertiaryColor": "#fdfdfd",
+    "clusterBkg": "#f7f9fc",
+    "clusterBorder": "#9fb3c8",
+    "noteBkgColor": "#fff4e0",
+    "actorBkg": "#e8f1fb",
+    "actorBorder": "#1f5fa8"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis",
+    "wrappingWidth": 280,
+    "nodeSpacing": 40
+  }
+}

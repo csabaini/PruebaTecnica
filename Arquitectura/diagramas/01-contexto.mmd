@@ -1,0 +1,16 @@
+flowchart LR
+    agente["👤 Agente de soporte<br/>(navegador web)"]
+    usuario["👤 Persona que reporta<br/>un problema"]
+    tercero["🔌 Sistemas de terceros<br/>(futuro)"]
+
+    subgraph sistema["Sistema Mesa de Ayuda"]
+        app["🖥️ App web Angular<br/>listado, alta, detalle,<br/>comentarios y estados"]
+        api["⚙️ API REST .NET 8<br/>reglas de negocio,<br/>validación y errores"]
+        bd[("🗄️ Base de datos<br/>SQLite · SQL Server")]
+    end
+
+    usuario -->|"usa"| app
+    agente -->|"usa"| app
+    app -->|"HTTP/JSON + encabezado X-User"| api
+    tercero -.->|"HTTP/JSON"| api
+    api -->|"EF Core"| bd

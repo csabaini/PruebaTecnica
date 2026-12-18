@@ -1,0 +1,33 @@
+flowchart LR
+    subgraph clientes["Clientes"]
+        web["🖥️ Front web Angular<br/>operadores y supervisores"]
+        terceros["🔌 Terceros<br/>(transportistas, clientes B2B)"]
+    end
+
+    idp["🔐 Proveedor de identidad<br/>Entra ID / Keycloak<br/>OIDC + JWT con roles"]
+    gw["🚪 API Gateway<br/>TLS · rate limiting<br/>claves de terceros · CORS"]
+
+    subgraph modulo["Módulo de Gestión de Incidencias · monolito modular .NET"]
+        apiInc["API REST /api/v1<br/>Incidencias · Asignaciones<br/>Historial · Catálogos"]
+        worker["Worker en segundo plano<br/>Outbox · notificaciones<br/>sincronización con legado"]
+    end
+
+    sql[("SQL Server<br/>incidencias + tabla de auditoría<br/>+ outbox")]
+    cola[["Cola / bus de mensajes<br/>RabbitMQ o Azure Service Bus"]]
+    acl["Capa anticorrupción<br/>adaptador de solo lectura"]
+    legado["☕ Portal legado Java<br/>entregas, rutas, clientes"]
+    obs["📈 Observabilidad<br/>OpenTelemetry → logs,<br/>métricas y trazas"]
+
+    web --> idp
+    web --> gw
+    terceros --> gw
+    gw --> apiInc
+    apiInc --> sql
+    worker --> sql
+    worker --> cola
+    apiInc --> acl
+    worker --> acl
+    acl -->|"REST o vista de BD<br/>solo lectura"| legado
+    apiInc -.-> obs
+    worker -.-> obs
+    gw -.-> obs

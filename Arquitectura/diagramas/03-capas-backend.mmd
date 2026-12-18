@@ -1,0 +1,16 @@
+flowchart TB
+    api["<b>HelpDesk.Api</b><br/>Controllers · autenticación X-User<br/>manejo global de errores · Swagger · Serilog"]
+    app["<b>HelpDesk.Application</b><br/>Servicios (casos de uso) · DTOs con DataAnnotations<br/>interfaces de repositorio · sanitización"]
+    infra["<b>HelpDesk.Infrastructure</b><br/>EF Core · DbContext · configuraciones<br/>migraciones · repositorios · datos de ejemplo"]
+    dom["<b>HelpDesk.Domain</b><br/>Entidades · enums · transiciones de estado<br/>excepciones de negocio<br/><i>no depende de nada</i>"]
+
+    api -->|"usa"| app
+    api -->|"registra"| infra
+    infra -->|"implementa interfaces de"| app
+    app -->|"usa"| dom
+    infra -->|"persiste"| dom
+
+    classDef nucleo fill:#e6f4ec,stroke:#1c7c54,color:#123;
+    classDef borde fill:#e8f1fb,stroke:#1f5fa8,color:#123;
+    class dom nucleo
+    class api,infra borde

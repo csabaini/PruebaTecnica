@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor P as Persona
+    participant F as Formulario<br/>(CrearTicket)
+    participant S as TicketsService
+    participant I as Interceptores
+    participant A as API .NET
+    participant B as Base de datos
+
+    P->>F: Completa título, descripción y prioridad
+    F->>F: Valida (obligatorio y longitudes)
+    alt Datos inválidos
+        F-->>P: Resumen de errores + mensaje en cada campo
+    else Datos válidos
+        F->>S: crear(solicitud)
+        S->>I: POST /api/tickets
+        I->>A: + encabezado X-User
+        A->>A: Autentica, valida DTO y reglas de dominio
+        A->>B: Busca o registra el usuario y guarda el ticket
+        B-->>A: OK
+        A-->>I: 201 Created + Ticket (JSON)
+        I-->>S: Ticket
+        S-->>F: Ticket
+        F-->>P: Aviso "Ticket creado" y navega al detalle
+    end
+    opt La API responde 400 / 500 / sin conexión
+        A-->>I: ProblemDetails
+        I-->>F: ErrorApi con mensaje en español
+        F-->>P: Error en el campo o mensaje general
+    end

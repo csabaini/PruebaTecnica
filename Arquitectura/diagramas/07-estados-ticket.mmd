@@ -1,0 +1,15 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Abierto: se crea
+    Abierto --> EnProgreso: Iniciar atención
+    Abierto --> Cerrado: Cerrar (duplicado o inválido)
+    EnProgreso --> Abierto: Devolver a abierto
+    EnProgreso --> Resuelto: Marcar como resuelto
+    Resuelto --> EnProgreso: Reabrir
+    Resuelto --> Cerrado: Cerrar ticket
+    Cerrado --> [*]
+
+    EnProgreso: En progreso (InProgress)
+    Abierto: Abierto (Open)
+    Resuelto: Resuelto (Resolved)
+    Cerrado: Cerrado (Closed) · no admite cambios ni comentarios

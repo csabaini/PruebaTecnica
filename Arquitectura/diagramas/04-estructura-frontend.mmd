@@ -1,0 +1,32 @@
+flowchart LR
+    subgraph core["core/ · una sola instancia"]
+        modelos["modelos/<br/>Ticket, Comentario,<br/>ResultadoPaginado"]
+        ts["servicios/<br/>TicketsService<br/>SesionUsuario · Notificaciones"]
+        int["interceptores/<br/>usuario · carga · errores"]
+        err["errores/<br/>ErrorApi · traductor"]
+        guard["guardas/<br/>idTicketValido"]
+        layout["layout/<br/>Encabezado · SelectorUsuario"]
+    end
+
+    subgraph shared["shared/ · piezas reutilizables"]
+        comp["componentes/<br/>insignias · esqueleto · paginador<br/>mensaje-error · diálogo · toasts"]
+        pipes["pipes/<br/>etiquetaEstado · etiquetaPrioridad<br/>fechaRelativa"]
+        util["utilidades/<br/>validadores · mensajes"]
+    end
+
+    subgraph feature["features/tickets/ · lazy loading"]
+        pag["paginas/<br/>ListaTickets · CrearTicket<br/>DetalleTicket"]
+        fcomp["componentes/<br/>PanelFiltros · TablaTickets<br/>AccionesEstado · comentarios"]
+        datos["datos/<br/>ListaTicketsStore<br/>DetalleTicketStore · filtros-url"]
+    end
+
+    pag --> fcomp
+    pag --> datos
+    datos --> ts
+    pag --> comp
+    fcomp --> comp
+    fcomp --> pipes
+    pag --> util
+    ts --> int
+    int --> err
+    ts --> modelos

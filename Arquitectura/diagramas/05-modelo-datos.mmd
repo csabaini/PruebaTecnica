@@ -1,0 +1,28 @@
+erDiagram
+    Users ||--o{ Tickets : "crea (CreatedById)"
+    Users ||--o{ Comments : "escribe (CreatedById)"
+    Tickets ||--o{ Comments : "tiene (TicketId)"
+
+    Users {
+        uniqueidentifier Id PK
+        nvarchar_150 Email UK "único"
+        nvarchar_100 DisplayName
+        datetime2 CreatedAt
+    }
+    Tickets {
+        uniqueidentifier Id PK
+        nvarchar_120 Title
+        nvarchar_2000 Description
+        tinyint Priority "1 Low · 4 Critical"
+        tinyint Status "1 Open · 4 Closed"
+        datetime2 CreatedAt
+        datetime2 UpdatedAt
+        uniqueidentifier CreatedById FK
+    }
+    Comments {
+        uniqueidentifier Id PK
+        uniqueidentifier TicketId FK "ON DELETE CASCADE"
+        nvarchar_1000 Text
+        datetime2 CreatedAt
+        uniqueidentifier CreatedById FK
+    }
