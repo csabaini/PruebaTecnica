@@ -1,0 +1,139 @@
+<nav aria-label="Ruta de navegación">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a routerLink="/tickets">Tickets</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Nuevo ticket</li>
+  </ol>
+</nav>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9 col-xl-8">
+    <h1 class="h3">Nuevo ticket</h1>
+    <p class="text-body-secondary">
+      Describe el problema con el mayor detalle posible. Los campos marcados con <span aria-hidden="true">*</span
+      ><span class="visually-hidden">asterisco</span> son obligatorios.
+    </p>
+
+    @if (intentoEnviar() && erroresResumen().length > 0) {
+      <div id="resumenErrores" class="alert alert-danger" role="alert" tabindex="-1">
+        <h2 class="h6">
+          Revisa
+          {{ erroresResumen().length === 1 ? 'este campo' : 'estos ' + erroresResumen().length + ' campos' }} antes de
+          continuar:
+        </h2>
+        <ul class="mb-0">
+          @for (item of erroresResumen(); track item.campo) {
+            <li>
+              <a href="#" (click)="$event.preventDefault(); enfocar(item.campo)" class="alert-link">{{
+                item.mensaje
+              }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (errorGeneral(); as error) {
+      <app-mensaje-error [error]="error" [mostrarReintentar]="false" />
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" class="card card-body border-0 shadow-sm" novalidate>
+      <div class="mb-3">
+        <label for="titulo" class="form-label">Título <span class="text-danger" aria-hidden="true">*</span></label>
+        <input
+          id="titulo"
+          type="text"
+          class="form-control"
+          formControlName="title"
+          [class.is-invalid]="error('title')"
+          [attr.aria-invalid]="!!error('title')"
+          aria-describedby="ayudaTitulo errorTitulo"
+          [attr.maxlength]="reglas.tituloMaximo"
+          placeholder="Ej.: No puedo ingresar al ERP"
+          autocomplete="off"
+          required
+        />
+        <div class="d-flex justify-content-between">
+          <div id="ayudaTitulo" class="form-text">
+            Entre {{ reglas.tituloMinimo }} y {{ reglas.tituloMaximo }} caracteres.
+          </div>
+          <div class="form-text" aria-hidden="true">
+            {{ formulario.controls.title.value.length }}/{{ reglas.tituloMaximo }}
+          </div>
+        </div>
+        <div id="errorTitulo" class="invalid-feedback" [class.d-block]="error('title')">{{ error('title') }}</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="descripcion" class="form-label"
+          >Descripción <span class="text-danger" aria-hidden="true">*</span></label
+        >
+        <textarea
+          id="descripcion"
+          class="form-control"
+          rows="6"
+          formControlName="description"
+          [class.is-invalid]="error('description')"
+          [attr.aria-invalid]="!!error('description')"
+          aria-describedby="ayudaDescripcion errorDescripcion"
+          [attr.maxlength]="reglas.descripcionMaxima"
+          placeholder="¿Qué pasó? ¿Desde cuándo? ¿A quién afecta?"
+          required
+        ></textarea>
+        <div class="d-flex justify-content-between">
+          <div id="ayudaDescripcion" class="form-text">
+            Entre {{ reglas.descripcionMinima }} y {{ reglas.descripcionMaxima }} caracteres.
+          </div>
+          <div class="form-text" aria-hidden="true">
+            {{ formulario.controls.description.value.length }}/{{ reglas.descripcionMaxima }}
+          </div>
+        </div>
+        <div id="errorDescripcion" class="invalid-feedback" [class.d-block]="error('description')">
+          {{ error('description') }}
+        </div>
+      </div>
+
+      <fieldset class="mb-4" [attr.aria-invalid]="!!error('priority')" aria-describedby="errorPrioridad">
+        <legend class="form-label fs-6">Prioridad <span class="text-danger" aria-hidden="true">*</span></legend>
+        <div class="row g-2">
+          @for (prioridad of prioridades; track prioridad; let primero = $first) {
+            <div class="col-6 col-md-3">
+              <input
+                type="radio"
+                class="btn-check"
+                formControlName="priority"
+                [value]="prioridad"
+                [id]="'prioridad-' + prioridad"
+                [attr.aria-describedby]="'descripcion-' + prioridad"
+              />
+              <label
+                class="btn btn-outline-secondary w-100 h-100 text-start opcion-prioridad"
+                [class]="'opcion-' + prioridad.toLowerCase()"
+                [for]="'prioridad-' + prioridad"
+              >
+                <span class="fw-semibold d-block">{{ prioridad | etiquetaPrioridad }}</span>
+                <span [id]="'descripcion-' + prioridad" class="small d-block">{{
+                  descripcionesPrioridad[prioridad]
+                }}</span>
+              </label>
+            </div>
+          }
+        </div>
+        <div id="errorPrioridad" class="invalid-feedback" [class.d-block]="error('priority')">
+          {{ error('priority') }}
+        </div>
+      </fieldset>
+
+      <div class="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2">
+        <a routerLink="/tickets" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()" [attr.aria-busy]="guardando()">
+          @if (guardando()) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            Guardando…
+          } @else {
+            <i class="bi bi-send" aria-hidden="true"></i> Crear ticket
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

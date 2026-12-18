@@ -1,0 +1,124 @@
+<nav aria-label="Ruta de navegación">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a routerLink="/tickets">Tickets</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Detalle</li>
+  </ol>
+</nav>
+
+@if (store.noEncontrado()) {
+  <h1 class="visually-hidden">Ticket no encontrado</h1>
+  <app-estado-vacio
+    icono="bi-search"
+    titulo="Este ticket no existe"
+    descripcion="Puede que el enlace esté mal escrito o que el ticket se haya eliminado."
+  >
+    <a routerLink="/tickets" class="btn btn-primary"
+      ><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al listado</a
+    >
+  </app-estado-vacio>
+} @else if (store.errorTicket(); as error) {
+  <h1 class="visually-hidden">No se pudo cargar el ticket</h1>
+  <app-mensaje-error [error]="error" (reintentar)="recargar()" />
+} @else if (store.ticket(); as ticket) {
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <article class="card border-0 shadow-sm" [attr.aria-busy]="store.cargandoTicket()">
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            <app-insignia-estado [estado]="ticket.status" />
+            <app-insignia-prioridad [prioridad]="ticket.priority" />
+          </div>
+          <h1 #encabezado class="h3 mb-3 titulo-ticket" tabindex="-1">{{ ticket.title }}</h1>
+          <h2 class="h6 text-body-secondary">Descripción</h2>
+          <p class="descripcion-ticket mb-0">{{ ticket.description }}</p>
+        </div>
+      </article>
+
+      <section class="card border-0 shadow-sm mt-4" aria-labelledby="tituloComentarios">
+        <div class="card-body">
+          <h2 id="tituloComentarios" class="h5 mb-3">
+            Comentarios
+            @if (!store.cargandoComentarios()) {
+              <span class="badge text-bg-light border ms-1">{{ store.comentarios().length }}</span>
+            }
+          </h2>
+
+          @if (store.errorComentarios(); as error) {
+            <app-mensaje-error [error]="error" (reintentar)="store.cargarComentarios(ticket.id)" />
+          } @else if (store.cargandoComentarios() && store.comentarios().length === 0) {
+            <app-esqueleto [filas]="2" [columnas]="2" texto="Cargando comentarios…" />
+          } @else if (store.comentarios().length === 0) {
+            <p class="text-body-secondary mb-0">
+              Todavía no hay comentarios. Sé la primera persona en dar seguimiento.
+            </p>
+          } @else {
+            <app-lista-comentarios [comentarios]="store.comentarios()" />
+          }
+
+          @if (!store.estaCerrado()) {
+            <hr />
+            <app-formulario-comentario [enviando]="enviandoComentario()" (comentar)="comentar($event)" />
+          }
+        </div>
+      </section>
+    </div>
+
+    <aside class="col-12 col-lg-4" aria-label="Información del ticket">
+      <section class="card border-0 shadow-sm mb-4" aria-labelledby="tituloEstado">
+        <div class="card-body">
+          <h2 id="tituloEstado" class="h6 text-body-secondary" tabindex="-1">Estado</h2>
+          <app-linea-estados [estado]="ticket.status" />
+          @if (errorAccion(); as mensaje) {
+            <div class="alert alert-warning py-2 small" role="alert">{{ mensaje }}</div>
+          }
+          <app-acciones-estado
+            [estadoActual]="ticket.status"
+            [permitidos]="ticket.allowedStatusTransitions"
+            [cambiandoA]="store.cambiandoA()"
+            (cambiar)="cambiarEstado($event)"
+          />
+        </div>
+      </section>
+
+      <section class="card border-0 shadow-sm" aria-labelledby="tituloDatos">
+        <div class="card-body">
+          <h2 id="tituloDatos" class="h6 text-body-secondary">Datos</h2>
+          <dl class="datos-ticket mb-0">
+            <dt>Creado por</dt>
+            <dd>
+              {{ ticket.createdByName }}<br /><span class="small text-body-secondary">{{ ticket.createdBy }}</span>
+            </dd>
+            <dt>Creado</dt>
+            <dd>
+              <time [attr.datetime]="ticket.createdAt">{{ ticket.createdAt | date: "d 'de' MMMM 'de' y, HH:mm" }}</time>
+              <span class="small text-body-secondary d-block">{{ ticket.createdAt | fechaRelativa }}</span>
+            </dd>
+            <dt>Última actualización</dt>
+            <dd>
+              <time [attr.datetime]="ticket.updatedAt">{{ ticket.updatedAt | date: "d 'de' MMMM 'de' y, HH:mm" }}</time>
+              <span class="small text-body-secondary d-block">{{ ticket.updatedAt | fechaRelativa }}</span>
+            </dd>
+            <dt>Identificador</dt>
+            <dd class="small text-break">
+              <code>{{ ticket.id }}</code>
+            </dd>
+          </dl>
+        </div>
+      </section>
+    </aside>
+  </div>
+} @else {
+  <h1 class="visually-hidden">Cargando ticket</h1>
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <div class="card border-0 shadow-sm card-body">
+        <app-esqueleto [filas]="4" [columnas]="1" texto="Cargando el ticket…" />
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm card-body">
+        <app-esqueleto [filas]="3" [columnas]="1" texto="" />
+      </div>
+    </div>
+  </div>
+}

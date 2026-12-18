@@ -1,0 +1,63 @@
+<div class="d-none d-md-block table-responsive">
+  <table class="table table-hover align-middle mb-0 tabla-tickets">
+    <caption class="visually-hidden">
+      Listado de tickets de soporte
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Título</th>
+        <th scope="col">Prioridad</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Creado</th>
+        <th scope="col"><span class="visually-hidden">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (ticket of tickets(); track ticket.id) {
+        <tr>
+          <td>
+            <a [routerLink]="['/tickets', ticket.id]" class="fw-semibold text-decoration-none enlace-ticket">{{
+              ticket.title
+            }}</a>
+            <div class="small text-body-secondary">{{ ticket.createdByName }}</div>
+          </td>
+          <td><app-insignia-prioridad [prioridad]="ticket.priority" /></td>
+          <td><app-insignia-estado [estado]="ticket.status" /></td>
+          <td>
+            <time [attr.datetime]="ticket.createdAt" [title]="ticket.createdAt | date: 'medium'">
+              {{ ticket.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+            </time>
+            <div class="small text-body-secondary">{{ ticket.createdAt | fechaRelativa }}</div>
+          </td>
+          <td class="text-end">
+            <a
+              [routerLink]="['/tickets', ticket.id]"
+              class="btn btn-sm btn-outline-primary"
+              [attr.aria-label]="'Ver detalle de ' + ticket.title"
+            >
+              Ver <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<ul class="d-md-none list-unstyled mb-0 tarjetas-tickets">
+  @for (ticket of tickets(); track ticket.id) {
+    <li class="card mb-2 shadow-sm">
+      <a [routerLink]="['/tickets', ticket.id]" class="card-body text-reset text-decoration-none d-block">
+        <h3 class="h6 mb-2">{{ ticket.title }}</h3>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          <app-insignia-prioridad [prioridad]="ticket.priority" />
+          <app-insignia-estado [estado]="ticket.status" />
+        </div>
+        <div class="small text-body-secondary">
+          {{ ticket.createdByName }} ·
+          <time [attr.datetime]="ticket.createdAt">{{ ticket.createdAt | date: 'dd/MM/yyyy HH:mm' }}</time>
+        </div>
+      </a>
+    </li>
+  }
+</ul>

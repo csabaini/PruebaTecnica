@@ -1,0 +1,77 @@
+<form
+  class="filtros card card-body border-0 shadow-sm"
+  role="search"
+  aria-label="Filtrar tickets"
+  (submit)="$event.preventDefault()"
+>
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-lg-4">
+      <label for="busqueda" class="form-label">Buscar</label>
+      <div class="input-group">
+        <span class="input-group-text" aria-hidden="true"><i class="bi bi-search"></i></span>
+        <input
+          id="busqueda"
+          type="text"
+          inputmode="search"
+          class="form-control"
+          placeholder="Título o descripción"
+          [formControl]="busqueda"
+          [maxlength]="busquedaMaxima"
+          autocomplete="off"
+          aria-describedby="ayudaBusqueda"
+        />
+        @if (busqueda.value) {
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="limpiarBusqueda()"
+            aria-label="Borrar búsqueda"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+      <div id="ayudaBusqueda" class="visually-hidden">La búsqueda se aplica mientras escribes.</div>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <label for="filtroEstado" class="form-label">Estado</label>
+      <select id="filtroEstado" class="form-select" [formControl]="estado">
+        <option value="">Todos</option>
+        @for (opcion of estados; track opcion) {
+          <option [value]="opcion">{{ opcion | etiquetaEstado }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <label for="filtroPrioridad" class="form-label">Prioridad</label>
+      <select id="filtroPrioridad" class="form-select" [formControl]="prioridad">
+        <option value="">Todas</option>
+        @for (opcion of prioridades; track opcion) {
+          <option [value]="opcion">{{ opcion | etiquetaPrioridad }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="col-12 col-md-4 col-lg-2">
+      <label for="orden" class="form-label">Ordenar por</label>
+      <select id="orden" class="form-select" [formControl]="orden">
+        @for (opcion of opcionesOrden; track opcion.valor) {
+          <option [value]="opcion.valor">{{ opcion.texto }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="col-12 col-lg-2 d-grid">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        (click)="limpiar.emit()"
+        [disabled]="!hayFiltrosActivos()"
+      >
+        <i class="bi bi-funnel" aria-hidden="true"></i> Limpiar filtros
+      </button>
+    </div>
+  </div>
+</form>

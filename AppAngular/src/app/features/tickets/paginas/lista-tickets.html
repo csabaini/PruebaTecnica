@@ -1,0 +1,80 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0">Tickets de soporte</h1>
+    <p class="text-body-secondary mb-0">Consulta, filtra y da seguimiento a las solicitudes.</p>
+  </div>
+  <a routerLink="/tickets/nuevo" class="btn btn-primary">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo ticket
+  </a>
+</div>
+
+<app-panel-filtros
+  [filtros]="store.filtros()"
+  [hayFiltrosActivos]="store.hayFiltrosActivos()"
+  (cambio)="actualizarFiltros($event)"
+  (limpiar)="limpiarFiltros()"
+/>
+
+<section class="card border-0 shadow-sm mt-3" aria-labelledby="tituloResultados" [attr.aria-busy]="store.cargando()">
+  <h2 id="tituloResultados" class="visually-hidden">Resultados</h2>
+  <div class="card-body p-0 p-md-2">
+    @if (store.error(); as error) {
+      <div class="p-3">
+        <app-mensaje-error [error]="error" (reintentar)="store.recargar()" />
+      </div>
+    } @else if (store.primeraCarga()) {
+      <div class="p-3">
+        <app-esqueleto
+          [filas]="store.filtros().pageSize > 6 ? 6 : store.filtros().pageSize"
+          texto="Cargando tickets…"
+        />
+      </div>
+    } @else if (store.sinResultados()) {
+      @if (store.hayFiltrosActivos()) {
+        <app-estado-vacio
+          icono="bi-search"
+          titulo="No hay tickets que coincidan"
+          descripcion="Prueba con otras palabras o quita algunos filtros."
+        >
+          <button type="button" class="btn btn-outline-primary" (click)="limpiarFiltros()">Limpiar filtros</button>
+        </app-estado-vacio>
+      } @else {
+        <app-estado-vacio
+          titulo="Todavía no hay tickets"
+          descripcion="Cuando alguien reporte un problema aparecerá aquí."
+        >
+          <a routerLink="/tickets/nuevo" class="btn btn-primary">Crear el primer ticket</a>
+        </app-estado-vacio>
+      }
+    } @else if (store.paginaFueraDeRango()) {
+      <app-estado-vacio
+        icono="bi-signpost"
+        titulo="Esta página no tiene tickets"
+        descripcion="La página que pediste ya no existe con los filtros actuales."
+      >
+        <button type="button" class="btn btn-outline-primary" (click)="actualizarFiltros({ page: 1 })">
+          Ir a la primera página
+        </button>
+      </app-estado-vacio>
+    } @else {
+      <div class="resultados" [class.actualizando]="store.cargando()">
+        <app-tabla-tickets [tickets]="store.tickets()" />
+      </div>
+    }
+  </div>
+
+  @if (store.resultado(); as resultado) {
+    @if (resultado.totalCount > 0 && !store.error()) {
+      <div class="card-footer bg-body border-0 py-3">
+        <app-paginador
+          [pagina]="resultado.page"
+          [tamano]="resultado.pageSize"
+          [total]="resultado.totalCount"
+          [totalPaginas]="resultado.totalPages"
+          (cambioPagina)="actualizarFiltros({ page: $event })"
+          (cambioTamano)="actualizarFiltros({ pageSize: $event })"
+        />
+      </div>
+    }
+  }
+</section>
