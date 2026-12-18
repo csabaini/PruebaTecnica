@@ -1,0 +1,57 @@
+IF DB_ID(N'MesaAyuda') IS NULL
+    CREATE DATABASE MesaAyuda;
+GO
+
+USE MesaAyuda;
+GO
+
+DROP TABLE IF EXISTS dbo.Comments;
+DROP TABLE IF EXISTS dbo.Tickets;
+DROP TABLE IF EXISTS dbo.Users;
+GO
+
+CREATE TABLE dbo.Users
+(
+    Id          UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_Users_Id DEFAULT NEWSEQUENTIALID(),
+    Email       NVARCHAR(150)    NOT NULL,
+    DisplayName NVARCHAR(100)    NOT NULL,
+    CreatedAt   DATETIME2(3)     NOT NULL CONSTRAINT DF_Users_CreatedAt DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_Users PRIMARY KEY CLUSTERED (Id),
+    CONSTRAINT UQ_Users_Email UNIQUE (Email),
+    CONSTRAINT CK_Users_Email CHECK (Email LIKE N'_%@_%._%')
+);
+GO
+
+CREATE TABLE dbo.Tickets
+(
+    Id          UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_Tickets_Id DEFAULT NEWSEQUENTIALID(),
+    Title       NVARCHAR(120)    NOT NULL,
+    Description NVARCHAR(2000)   NOT NULL,
+    Priority    TINYINT          NOT NULL,
+    Status      TINYINT          NOT NULL CONSTRAINT DF_Tickets_Status DEFAULT 1,
+    CreatedAt   DATETIME2(3)     NOT NULL CONSTRAINT DF_Tickets_CreatedAt DEFAULT SYSUTCDATETIME(),
+    UpdatedAt   DATETIME2(3)     NOT NULL CONSTRAINT DF_Tickets_UpdatedAt DEFAULT SYSUTCDATETIME(),
+    CreatedById UNIQUEIDENTIFIER NOT NULL,
+    CONSTRAINT PK_Tickets PRIMARY KEY CLUSTERED (Id),
+    CONSTRAINT FK_Tickets_Users_CreatedById FOREIGN KEY (CreatedById) REFERENCES dbo.Users (Id),
+    CONSTRAINT CK_Tickets_Priority CHECK (Priority BETWEEN 1 AND 4),
+    CONSTRAINT CK_Tickets_Status CHECK (Status BETWEEN 1 AND 4),
+    CONSTRAINT CK_Tickets_Title CHECK (LEN(Title) >= 5),
+    CONSTRAINT CK_Tickets_Description CHECK (LEN(Description) >= 10),
+    CONSTRAINT CK_Tickets_Fechas CHECK (UpdatedAt >= CreatedAt)
+);
+GO
+
+CREATE TABLE dbo.Comments
+(
+    Id          UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_Comments_Id DEFAULT NEWSEQUENTIALID(),
+    TicketId    UNIQUEIDENTIFIER NOT NULL,
+    Text        NVARCHAR(1000)   NOT NULL,
+    CreatedAt   DATETIME2(3)     NOT NULL CONSTRAINT DF_Comments_CreatedAt DEFAULT SYSUTCDATETIME(),
+    CreatedById UNIQUEIDENTIFIER NOT NULL,
+    CONSTRAINT PK_Comments PRIMARY KEY CLUSTERED (Id),
+    CONSTRAINT FK_Comments_Tickets_TicketId FOREIGN KEY (TicketId) REFERENCES dbo.Tickets (Id) ON DELETE CASCADE,
+    CONSTRAINT FK_Comments_Users_CreatedById FOREIGN KEY (CreatedById) REFERENCES dbo.Users (Id),
+    CONSTRAINT CK_Comments_Text CHECK (LEN(Text) >= 2)
+);
+GO

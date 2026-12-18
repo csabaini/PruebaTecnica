@@ -177,7 +177,7 @@ curl -X POST http://localhost:5080/api/tickets/{id}/comments -H "X-User: carlos@
 Modelo: `Users (Id, Email, DisplayName, CreatedAt)`, `Tickets (…, CreatedById → Users)` y `Comments (…, TicketId → Tickets, CreatedById → Users)`.
 `createdBy` en el JSON es el correo del autor y `createdByName` su nombre visible.
 
-Los scripts SQL de la **Parte 3** del examen (DDL, consultas con JOIN/GROUP BY/OFFSET-FETCH, índices, validación de performance y antipatrones), en versión **SQL Server** y **SQLite**, están en [`db/`](../db/README.md), en la raíz del repositorio.
+Los scripts SQL de la **Parte 3** del examen (DDL, consultas con JOIN/GROUP BY/OFFSET-FETCH, índices, validación de performance y antipatrones), en versión **SQL Server** y **SQLite**, están en [`db/`](db/README.md).
 
 ## Logging
 
@@ -191,4 +191,4 @@ Con el **Runner** se ejecuta el flujo completo, incluidos los casos de error, y 
 
 ## Decisiones técnicas
 
-Ver [docs/backend-decisions.md](../docs/backend-decisions.md).
+Ver [docs/backend-decisions.md](docs/backend-decisions.md).
